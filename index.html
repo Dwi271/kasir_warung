@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1200, initial-scale=1.0">
+    <title>BAMBU CAFE - POS Sistem Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #27ae60; --primary-dark: #1e6b3b; --bg-body: #f0f4f3; --bg-card: #ffffff; --text-main: #2c3e50; --text-muted: #95a5a6; --danger: #e74c3c; --warning: #f39c12; --shadow-sm: 0 4px 6px rgba(0,0,0,0.04); --shadow-lg: 0 15px 30px rgba(39, 174, 96, 0.1); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-body); margin: 0; padding: 20px; color: var(--text-main); min-width: 1100px; }
+        * { box-sizing: border-box; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; } ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .header-card { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); color: white; padding: 25px 35px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(39, 174, 96, 0.25); margin-bottom: 30px; position: relative; overflow: hidden; }
+        .header-card::before { content: "🎋"; position: absolute; font-size: 8rem; opacity: 0.1; right: 250px; top: -30px; transform: rotate(15deg); }
+        .header-card h2 { margin: 0; font-size: 2.2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; z-index: 1;}
+        .omzet-box { text-align: right; z-index: 1; background: rgba(255,255,255,0.15); padding: 10px 25px; border-radius: 15px; backdrop-filter: blur(5px); }
+        .omzet-box h3 { margin: 0; font-size: 2rem; color: #fff; font-weight: 800; }
+        
+        .main-container { display: flex; gap: 30px; margin-bottom: 30px; align-items: flex-start; }
+        .menu-panel { flex: 2; background: var(--bg-card); padding: 30px; border-radius: 20px; box-shadow: var(--shadow-sm); }
+        .category-title { color: #64748b; font-size: 1.1rem; font-weight: 700; margin-top: 25px; margin-bottom: 15px; border-bottom: 2px dashed #e2e8f0; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;}
+        .grid-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 15px; }
+        .menu-btn { background: #f8faf9; border: 2px solid transparent; border-radius: 18px; padding: 20px 10px; text-align: center; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .menu-btn:hover { background: #fff; border-color: var(--primary); transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .menu-emoji { font-size: 2.5rem; margin-bottom: 8px; transition: 0.3s; }
+        .menu-btn:hover .menu-emoji { transform: scale(1.15) rotate(5deg); }
+        .menu-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; line-height: 1.3; }
+        .menu-price { color: var(--primary-dark); font-weight: 800; background: #e8f5e9; padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; }
+        
+        .cart-panel { flex: 1; background: var(--bg-card); padding: 30px; border-radius: 20px; box-shadow: var(--shadow-sm); position: sticky; top: 20px; }
+        .cart-header { display: flex; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
+        
+        /* TOMBOL KOSONGKAN MERAH */
+        .btn-clear-cart { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: 0.2s; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3); }
+        .btn-clear-cart:hover { background: #dc2626; transform: translateY(-1px); box-shadow: 0 4px 8px rgba(220, 38, 38, 0.4); }
+
+        .cart-items { max-height: 280px; overflow-y: auto; margin-bottom: 20px; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f1f5f9; }
+        .qty-controls { display: flex; align-items: center; gap: 12px; }
+        .btn-qty { border: none; border-radius: 50%; width: 30px; height: 30px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; color: white; transition: 0.2s; font-size: 1.2rem; }
+        .btn-qty.minus { background-color: #f8faf9; color: var(--danger); border: 1px solid #fecaca; }
+        .btn-qty.plus { background-color: var(--primary); box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); }
+        .cart-total-box { background: linear-gradient(135deg, #f8faf9 0%, #e8f5e9 100%); border: 1px solid #bbf7d0; padding: 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        .table-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
+        .table-btn { background: #f8faf9; border: 2px solid #e2e8f0; border-radius: 10px; padding: 12px 5px; text-align: center; cursor: pointer; font-size: 0.85rem; font-weight: 700; transition: 0.2s; user-select: none; }
+        .table-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3); transform: translateY(-2px); }
+        .btn-submit { background: var(--primary); color: white; border: none; width: 100%; padding: 18px; font-size: 1.1rem; font-weight: 800; border-radius: 12px; cursor: pointer; transition: 0.3s;}
+        
+        .table-panel { background: white; padding: 30px; border-radius: 20px; box-shadow: var(--shadow-sm); margin-bottom: 30px; }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 700px; } th, td { padding: 16px 20px; text-align: left; border-bottom: 1px solid #f1f5f9; }
+        .badge { padding: 6px 14px; border-radius: 30px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+        .btn-action-pay { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .modal-box { background: white; padding: 30px; border-radius: 20px; width: 450px; max-width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .btn-close { background: #fee2e2; color: var(--danger); border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center;}
+    </style>
+</head>
+<body>
+
+<div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+        <div style="display: flex; justify-content: space-between; border-bottom: 2px dashed #e2e8f0; padding-bottom: 15px; margin-bottom: 20px;">
+            <h3 style="margin:0; color:var(--primary-dark);">🧾 Rincian Pesanan</h3>
+            <button class="btn-close" onclick="closeModal('detailModal')">×</button>
+        </div>
+        <div id="strukContent"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="paymentModal">
+    <div class="modal-box" style="width: 480px; text-align:center;">
+        <h3 style="color: var(--primary-dark); margin-bottom: 10px;">Terima Pembayaran 💵</h3>
+        <p id="paymentDetailText" style="color: #64748b; margin-bottom: 15px; font-size: 0.95rem;"></p>
+        
+        <div id="paymentItemsList" style="max-height: 200px; overflow-y: auto; text-align: left; background: #f8faf9; border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid #e2e8f0;"></div>
+
+        <input type="number" id="inputNominalBayar" oninput="hitungKembalian()" style="width:100%; font-size: 1.8rem; text-align:center; padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; font-weight:bold; color: var(--primary-dark); outline:none;" placeholder="0">
+        
+        <div id="infoKembalian" style="font-size: 1.1rem; font-weight: 800; margin-top: 15px; margin-bottom: 20px; padding: 12px; background: #f8faf9; border-radius: 8px; border: 1px dashed #cbd5e1;">
+            <span style="color: #94a3b8; font-weight: 600; font-size: 0.95rem;">*Ketik jumlah uang dari pelanggan</span>
+        </div>
+
+        <div style="display:flex; gap:15px;">
+            <button onclick="closeModal('paymentModal')" style="flex:1; padding:15px; background:#fee2e2; color:#e74c3c; border:none; border-radius:12px; cursor:pointer; font-weight:bold;">Batal</button>
+            <button id="btnSimpanBayar" style="flex:1; padding:15px; background:var(--primary); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold;">Simpan</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="customMenuModal">
+    <div class="modal-box" style="width: 400px; text-align:center;">
+        <h3 style="color: var(--primary-dark); margin-bottom: 15px;">Input Menu / Harga ✍️</h3>
+        <input type="text" id="inputNamaCustom" placeholder="Tulis Nama Tambahan / Pesanan" style="width:100%; padding:15px; border: 2px solid #e2e8f0; border-radius:12px; margin-bottom:10px; outline:none;">
+        <input type="number" id="inputHargaCustom" placeholder="Harga (Misal: 5000)" style="width:100%; padding:15px; border: 2px solid #e2e8f0; border-radius:12px; outline:none;">
+        <div style="display:flex; gap:15px; margin-top: 15px;">
+            <button onclick="closeModal('customMenuModal')" style="flex:1; padding:15px; background:#fee2e2; color:#e74c3c; border:none; border-radius:12px; cursor:pointer; font-weight:bold;">Batal</button>
+            <button onclick="prosesCustomMenu()" style="flex:1; padding:15px; background:var(--primary); color:white; border:none; border-radius:12px; cursor:pointer; font-weight:bold;">Tambahkan</button>
+        </div>
+    </div>
+</div>
+
+<div class="header-card">
+    <div><h2>🎋 BAMBU CAFE</h2><span style="opacity:0.9;font-weight:500;" id="tanggalHariIni"></span></div>
+    <div class="omzet-box"><p>Pendapatan Kas Hari Ini</p><h3 id="totalPendapatan">Rp 0</h3></div>
+</div>
+
+<div class="main-container">
+    <div class="menu-panel">
+        <h3>Daftar Menu</h3>
+        <h4 class="category-title">🍱 Makanan</h4><div class="grid-menu" id="menuMakanan"></div>
+        <h4 class="category-title" style="margin-top: 35px;">🥤 Minuman</h4><div class="grid-menu" id="menuMinuman"></div>
+        <h4 class="category-title" style="margin-top: 35px;">🥘 Ala Carte & Tambahan</h4><div class="grid-menu" id="menuAlacart"></div>
+    </div>
+
+    <div class="cart-panel">
+        <div class="cart-header"><h3>🛒 Keranjang</h3><button class="btn-clear-cart" onclick="kosongkanKeranjang()">Kosongkan</button></div>
+        <div class="cart-items" id="cartList"></div>
+        <div class="cart-total-box"><span>Total Tagihan</span><strong id="cartTotalText">Rp 0</strong></div>
+        
+        <div>
+            <span style="font-size: 0.9rem; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; display: block;">📍 Pilih Lokasi Meja:</span>
+            <div class="table-grid">
+                <div class="table-btn" onclick="pilihMeja('Meja 1', this)">Meja 1</div>
+                <div class="table-btn" onclick="pilihMeja('Meja 2', this)">Meja 2</div>
+                <div class="table-btn" onclick="pilihMeja('Meja 3', this)">Meja 3</div>
+                <div class="table-btn" onclick="pilihMeja('Meja 4', this)">Meja 4</div>
+                <div class="table-btn" onclick="pilihMeja('Gazebo 1', this)">Gzbo 1</div>
+                <div class="table-btn" onclick="pilihMeja('Gazebo 2', this)">Gzbo 2</div>
+                <div class="table-btn" onclick="pilihMeja('Gazebo 3', this)">Gzbo 3</div>
+                <div class="table-btn" onclick="pilihMeja('Lesehan 1', this)">Lshn 1</div>
+                <div class="table-btn" onclick="pilihMeja('Lesehan 2', this)">Lshn 2</div>
+            </div>
+        </div>
+
+        <button class="btn-submit" onclick="kirimPesanan()">Kirim ke Dapur 🚀</button>
+    </div>
+</div>
+
+<div class="table-panel">
+    <h3>⏱️ Antrean & Kurang Bayar</h3>
+    <table id="tabelPending"><thead><tr><th>Jam</th><th>Meja/Pemesan</th><th>Detail Order</th><th>Tagihan Berjalan</th><th>Aksi Kasir</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="table-panel">
+    <h3>✅ Transaksi Lunas</h3>
+    <table id="tabelLunas"><thead><tr><th>Jam Bayar</th><th>Meja/Pemesan</th><th>Detail Order</th><th>Status Pembayaran</th><th>Status</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div style="display: flex; gap: 20px; margin-bottom: 40px;">
+    <button style="flex: 1; padding: 18px; font-size: 1.05rem; font-weight: 700; background: white; color: var(--primary-dark); border: 2px solid #cbd5e1; border-radius: 15px; cursor: pointer;" onclick="downloadLaporan()">📊 Download Laporan (CSV)</button>
+    <button style="flex: 1; padding: 18px; font-size: 1.05rem; font-weight: 700; background: #fef2f2; color: var(--danger); border: 2px solid #fecaca; border-radius: 15px; cursor: pointer;" onclick="resetData()">🛑 Tutup Buku & Hapus Data</button>
+</div>
+
+<script>
+    // --- DATABASE STATIS & LOCAL STORAGE (PENGGANTI APP.PY) ---
+    const daftar_menu = [
+        {id: 1, nama: '☕ Kopi Coklat', harga: 5000, kategori: 'minuman'},
+        {id: 2, nama: '🧋 Kopi Coklat Susu', harga: 7000, kategori: 'minuman'},
+        {id: 3, nama: '☕ Kopi Hitam', harga: 7000, kategori: 'minuman'},
+        {id: 4, nama: '🧋 Kopi Susu Hitam', harga: 8000, kategori: 'minuman'},
+        {id: 5, nama: '☕ Kopi Putih', harga: 8000, kategori: 'minuman'},
+        {id: 6, nama: '🧋 Kopi Susu Putih', harga: 9000, kategori: 'minuman'},
+        {id: 7, nama: '🧊 Es Teh', harga: 3000, kategori: 'minuman'},
+        {id: 8, nama: '🍊 Es Jeruk', harga: 5000, kategori: 'minuman'},
+        {id: 9, nama: '🍹 Nutrisari', harga: 5000, kategori: 'minuman'},
+        {id: 10, nama: '🥛 Susu P/C', harga: 5000, kategori: 'minuman'},
+        {id: 11, nama: '🍫 Beng², Milo, Hilo, dll', harga: 6000, kategori: 'minuman'},
+        {id: 12, nama: '🍜 Mie Kuah/Goreng (Biasa)', harga: 7000, kategori: 'makanan'},
+        {id: 13, nama: '🍜 Mie Kuah/Goreng (+Telor)', harga: 10000, kategori: 'makanan'},
+        {id: 14, nama: '🍳 Telor Gulung', harga: 12000, kategori: 'makanan'},
+        {id: 15, nama: '🍲 Tahu Geprot', harga: 10000, kategori: 'makanan'},
+        {id: 16, nama: '🍚 Nasi', harga: 5000, kategori: 'makanan'},
+        {id: 17, nama: '🌭 Sosis Goreng', harga: 10000, kategori: 'makanan'},
+        {id: 18, nama: '🍟 Kentang Goreng', harga: 10000, kategori: 'makanan'},
+        {id: 19, nama: '🍳 Nasi Telur', harga: 10000, kategori: 'makanan'},
+        {id: 20, nama: '🥚 Telur', harga: 3000, kategori: 'alacart'},
+        {id: 21, nama: '🥛 Susu', harga: 3000, kategori: 'alacart'}
+    ];
+
+    document.getElementById('tanggalHariIni').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+    let keranjang = []; 
+    let totalKeranjang = 0;
+    let semuaTransaksi = []; 
+    let mejaTerpilih = ''; 
+    let trxAktif = null;
+    let itemBayarState = []; 
+    let tagihanAktif = 0; 
+
+    // --- FUNGSI LOAD DATA DARI LOCAL STORAGE ---
+    function loadData() {
+        // Mengambil data transaksi dari memori browser, jika kosong maka buat array []
+        const savedData = localStorage.getItem('bambu_transaksi_db');
+        semuaTransaksi = savedData ? JSON.parse(savedData) : [];
+        
+        let totalPendapatan = 0;
+        semuaTransaksi.forEach(trx => totalPendapatan += trx.dibayar);
+        
+        renderMenu(daftar_menu); 
+        renderRiwayat(semuaTransaksi);
+        document.getElementById('totalPendapatan').innerText = formatRupiah(totalPendapatan);
+    }
+
+    function renderMenu(menuList) {
+        const gm = document.getElementById('menuMakanan'), gmi = document.getElementById('menuMinuman'), ga = document.getElementById('menuAlacart');
+        gm.innerHTML = ''; gmi.innerHTML = ''; ga.innerHTML = '';
+
+        menuList.forEach(item => {
+            let emoji = item.nama.split(' ')[0], namaTxt = item.nama.split(' ').slice(1).join(' ');
+            const btn = document.createElement('div'); btn.className = 'menu-btn';
+            btn.innerHTML = `<div class="menu-emoji">${emoji}</div><div class="menu-name">${namaTxt}</div><div class="menu-price">${formatRupiah(item.harga)}</div>`;
+            btn.onclick = () => tambahKeKeranjang(item.id, item.nama, item.harga);
+            if (item.kategori === 'makanan') gm.appendChild(btn); else if (item.kategori === 'minuman') gmi.appendChild(btn); else ga.appendChild(btn);
+        });
+
+        const btnC = document.createElement('div'); btnC.className = 'menu-btn'; btnC.style.background = '#fef9c3'; btnC.style.borderColor = '#fde047';
+        btnC.innerHTML = `<div class="menu-emoji">✍️</div><div class="menu-name">Input Manual</div><div class="menu-price" style="background:#fef08a; color:#854d0e;">+ Custom Harga</div>`;
+        btnC.onclick = () => { document.getElementById('customMenuModal').style.display = 'flex'; document.getElementById('inputNamaCustom').focus(); };
+        ga.appendChild(btnC);
+    }
+
+    function prosesCustomMenu() {
+        let n = document.getElementById('inputNamaCustom').value, h = parseInt(document.getElementById('inputHargaCustom').value);
+        if(!n || isNaN(h) || h<=0) return alert('Silakan isi dengan benar!');
+        tambahKeKeranjang('CUST_'+Date.now(), '✨ '+n, h);
+        closeModal('customMenuModal'); document.getElementById('inputNamaCustom').value=''; document.getElementById('inputHargaCustom').value='';
+    }
+
+    function pilihMeja(namaMeja, elemen) {
+        mejaTerpilih = namaMeja;
+        document.querySelectorAll('.table-btn').forEach(btn => btn.classList.remove('active'));
+        elemen.classList.add('active');
+    }
+
+    function tambahKeKeranjang(id, nama, harga) {
+        let itemSama = keranjang.find(i => i.id == id);
+        if (itemSama) itemSama.qty += 1; else keranjang.push({ id: id, nama: nama, harga: harga, qty: 1 });
+        hitungTotal(); updateUIKeranjang();
+    }
+    function kurangiDariKeranjang(id) {
+        let itemSama = keranjang.find(i => i.id == id);
+        if (itemSama) { itemSama.qty -= 1; if (itemSama.qty <= 0) keranjang = keranjang.filter(i => i.id != id); }
+        hitungTotal(); updateUIKeranjang();
+    }
+    function hitungTotal() { totalKeranjang = keranjang.reduce((sum, i) => sum + (i.harga * i.qty), 0); }
+    function kosongkanKeranjang() { keranjang = []; hitungTotal(); updateUIKeranjang(); }
+
+    function updateUIKeranjang() {
+        const list = document.getElementById('cartList'); list.innerHTML = '';
+        if (keranjang.length === 0) list.innerHTML = '<div style="text-align:center;color:#cbd5e1;padding:40px 0;font-weight:600;">Belum ada pesanan 🍽️</div>';
+        else keranjang.forEach(item => {
+            let namaB = item.nama.startsWith('✨') ? item.nama : item.nama.split(' ').slice(1).join(' ');
+            list.innerHTML += `<div class="cart-item"><div><span class="cart-item-name">${namaB}</span>
+                <div class="qty-controls"><button class="btn-qty minus" onclick="kurangiDariKeranjang('${item.id}')">-</button>
+                <span class="qty-number">${item.qty}</span><button class="btn-qty plus" onclick="tambahKeKeranjang('${item.id}', '${item.nama}', ${item.harga})">+</button></div>
+                </div><div class="cart-item-price">${formatRupiah(item.harga * item.qty)}</div></div>`;
+        });
+        document.getElementById('cartTotalText').innerText = formatRupiah(totalKeranjang);
+    }
+
+    // --- FUNGSI KIRIM PESANAN (DISIMPAN KE LOCAL STORAGE) ---
+    function kirimPesanan() {
+        if (keranjang.length === 0) return alert("Keranjang kosong!");
+        if (!mejaTerpilih) return alert("Pilih meja dulu!");
+        
+        let waktu_sekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        
+        // Cari apakah meja ini punya tagihan yang belum lunas
+        let trxLama = semuaTransaksi.find(t => t.nama_pemesan === mejaTerpilih && t.status !== 'lunas');
+
+        if (trxLama) {
+            // Gabungkan pesanan ke meja yang sudah ada
+            keranjang.forEach(itemBaru => {
+                itemBaru.qty_dibayar = 0; 
+                let ditemukan = false;
+                trxLama.items.forEach(itemLama => {
+                    if (itemLama.id == itemBaru.id && itemLama.nama == itemBaru.nama) {
+                        itemLama.qty += itemBaru.qty;
+                        ditemukan = true;
+                    }
+                });
+                if (!ditemukan) trxLama.items.push(itemBaru);
+            });
+            trxLama.total_harga += totalKeranjang;
+            trxLama.waktu = waktu_sekarang; // Update jam ke pesanan terakhir
+        } else {
+            // Buat bon baru
+            let itemsBaru = keranjang.map(i => ({...i, qty_dibayar: 0}));
+            semuaTransaksi.push({
+                id: Date.now(), // Gunakan timestamp sebagai ID Unik
+                waktu: waktu_sekarang,
+                waktu_bayar: '',
+                nama_pemesan: mejaTerpilih,
+                items: itemsBaru,
+                total_harga: totalKeranjang,
+                status: 'pending',
+                dibayar: 0,
+                uang_diterima: 0
+            });
+        }
+
+        // Simpan ke Local Storage
+        localStorage.setItem('bambu_transaksi_db', JSON.stringify(semuaTransaksi));
+        
+        kosongkanKeranjang(); mejaTerpilih = ''; 
+        document.querySelectorAll('.table-btn').forEach(btn => btn.classList.remove('active'));
+        loadData();
+    }
+
+    function renderRiwayat(transaksi) {
+        const tP = document.querySelector('#tabelPending tbody'), tL = document.querySelector('#tabelLunas tbody');
+        tP.innerHTML = ''; tL.innerHTML = '';
+
+        transaksi.forEach(trx => {
+            const detailItems = trx.items.map(i => {
+                let namaB = i.nama.startsWith('✨') ? i.nama : i.nama.split(' ').slice(1).join(' ');
+                let st = (i.qty_dibayar === i.qty) ? '✅' : '';
+                return i.qty > 1 ? `${namaB} (x${i.qty})${st}` : `${namaB} ${st}`;
+            }).join(', ');
+
+            let kurang = trx.total_harga - trx.dibayar;
+
+            if (trx.status === 'pending' || trx.status === 'sebagian') {
+                let txtBayar = `Total: <b style="color:var(--text-main);">${formatRupiah(trx.total_harga)}</b><br>`;
+                if (trx.status === 'sebagian') txtBayar += `<span style="color:#b45309; font-size:0.85rem; font-weight:bold;">Sisa: ${formatRupiah(kurang)}</span>`;
+                
+                tP.innerHTML += `<tr class="clickable-row" onclick="lihatDetail(${trx.id})">
+                    <td><span style="color:#94a3b8; font-weight:600;">${trx.waktu}</span></td>
+                    <td><b style="color: var(--primary-dark); font-size: 1.1rem;">${trx.nama_pemesan}</b></td>
+                    <td style="font-size: 0.95rem; color:#64748b; max-width: 250px;">${detailItems}</td>
+                    <td style="font-size: 0.95rem;">${txtBayar}</td>
+                    <td><button class="btn-action-pay" onclick="bukaModalBayar(event, ${trx.id})">Bayar Bill</button></td>
+                </tr>`;
+            } else {
+                tL.innerHTML += `<tr class="clickable-row" onclick="lihatDetail(${trx.id})">
+                    <td><span style="color:#94a3b8; font-weight:600;">${trx.waktu_bayar}</span></td>
+                    <td><b style="color: var(--primary-dark); font-size: 1.1rem;">${trx.nama_pemesan}</b></td>
+                    <td style="font-size: 0.95rem; color:#64748b; max-width: 250px;">${detailItems}</td>
+                    <td style="font-size: 0.95rem;">Total: <b style="color:var(--primary-dark);">${formatRupiah(trx.total_harga)}</b></td>
+                    <td><span class="badge" style="background:#ecfdf5;color:#047857;border:1px solid #d1fae5;">Lunas</span></td>
+                </tr>`;
+            }
+        });
+    }
+
+    function lihatDetail(id) {
+        const trx = semuaTransaksi.find(t => t.id === id); if (!trx) return;
+        const content = document.getElementById('strukContent');
+        let itemsHtml = '';
+        trx.items.forEach(item => {
+            let namaB = item.nama.startsWith('✨') ? item.nama : item.nama.split(' ').slice(1).join(' ');
+            let st = '';
+            if(item.qty_dibayar === item.qty) st = '<span style="color:#047857;font-size:0.7rem;background:#ecfdf5;padding:2px 6px;border-radius:4px;margin-left:5px;">Lunas</span>';
+            else if(item.qty_dibayar > 0) st = `<span style="color:#b45309;font-size:0.7rem;background:#fffbeb;padding:2px 6px;border-radius:4px;margin-left:5px;">Lunas ${item.qty_dibayar}</span>`;
+            itemsHtml += `<div class="struk-item"><span style="flex:1;">${namaB} <b>(x${item.qty})</b> ${st}</span><span style="font-weight:700;">${formatRupiah(item.harga * item.qty)}</span></div>`;
+        });
+
+        let totalKembalian = trx.uang_diterima - trx.total_harga;
+        let infoKemb = trx.status === 'lunas' ? `<div style="display:flex; justify-content:space-between; margin-top:10px; font-weight:600; color:#64748b; font-size: 0.95rem;"><span>Tunai Diterima</span><span>${formatRupiah(trx.uang_diterima)}</span></div><div style="display:flex; justify-content:space-between; margin-top:5px; font-weight:800; color:var(--primary); font-size: 1.1rem;"><span>Kembalian</span><span>${totalKembalian > 0 ? formatRupiah(totalKembalian) : 'Rp 0'}</span></div>` : (trx.status === 'sebagian' ? `<div style="display:flex; justify-content:space-between; margin-top:10px; font-weight:bold; color:var(--primary);"><span>Telah Dibayar (Dicicil)</span><span>${formatRupiah(trx.dibayar)}</span></div><div style="display:flex; justify-content:space-between; margin-top:5px; font-weight:bold; color:var(--danger);"><span>Sisa Kurang</span><span>${formatRupiah(trx.total_harga - trx.dibayar)}</span></div>` : '');
+
+        content.innerHTML = `<div style="background:#f8faf9; padding:15px; border-radius:12px; margin-bottom:20px; font-size:0.95rem; line-height:1.6; color:#64748b;"><b>Lokasi:</b> <span style="font-weight:bold; color:var(--primary-dark); font-size:1.1rem;">${trx.nama_pemesan}</span><br><b>Jam Pesan:</b> ${trx.waktu}<br>${trx.waktu_bayar ? `<b>Terakhir Bayar:</b> ${trx.waktu_bayar}` : ''}</div>${itemsHtml}<div style="display:flex; justify-content:space-between; margin-top:20px; padding-top:15px; border-top:2px dashed #e2e8f0; font-weight:800; font-size:1.3rem; color:var(--primary-dark);"><span>Total Biaya</span><span>${formatRupiah(trx.total_harga)}</span></div>${infoKemb}`;
+        document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+    function bukaModalBayar(event, id_trx) {
+        event.stopPropagation();
+        trxAktif = semuaTransaksi.find(t => t.id === id_trx);
+        
+        itemBayarState = trxAktif.items.map(i => ({
+            id: i.id, nama: i.nama, harga: i.harga,
+            qty_total: i.qty, qty_sudah_dibayar: i.qty_dibayar || 0,
+            qty_bayar_sekarang: 0 
+        })).filter(i => i.qty_total > i.qty_sudah_dibayar); 
+
+        renderPaymentItemsList();
+        document.getElementById('paymentDetailText').innerHTML = `Pilih menu yang dibayar untuk meja <b>${trxAktif.nama_pemesan}</b>`;
+        document.getElementById('inputNominalBayar').value = ''; 
+        document.getElementById('paymentModal').style.display = 'flex';
+    }
+
+    function renderPaymentItemsList() {
+        let html = ''; tagihanAktif = 0; let semuaTerpilih = true;
+        
+        itemBayarState.forEach((item, index) => {
+            let subtotal = item.qty_bayar_sekarang * item.harga;
+            tagihanAktif += subtotal;
+            if (item.qty_bayar_sekarang < (item.qty_total - item.qty_sudah_dibayar)) semuaTerpilih = false;
+            
+            let namaB = item.nama.startsWith('✨') ? item.nama : item.nama.split(' ').slice(1).join(' ');
+
+            html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9;">
+                <div style="text-align:left; flex:1;">
+                    <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);">${namaB}</span><br>
+                    <small style="color:var(--text-muted); font-weight:600;">Sisa yg hrs dibayar: ${item.qty_total - item.qty_sudah_dibayar}</small>
+                </div>
+                <div class="qty-controls" style="gap:8px; margin: 0 15px;">
+                    <button class="btn-qty minus" style="width:28px;height:28px;font-size:1rem;" onclick="ubahQtyBayar(${index}, -1)">-</button>
+                    <span class="qty-number" style="font-size:1rem; width:15px; color:var(--primary-dark);">${item.qty_bayar_sekarang}</span>
+                    <button class="btn-qty plus" style="width:28px;height:28px;font-size:1rem;" onclick="ubahQtyBayar(${index}, 1)">+</button>
+                </div>
+                <span style="font-weight:800; color:var(--text-main); width:85px; text-align:right;">${formatRupiah(subtotal)}</span>
+            </div>`;
+        });
+
+        let btnPilihSemua = `<div style="text-align:right; padding-top:10px;"><button onclick="pilihSemuaItemBayar()" style="background:#e8f5e9; color:var(--primary-dark); border:none; padding:8px 12px; border-radius:8px; font-size:0.85rem; font-weight:bold; cursor:pointer;">${semuaTerpilih ? 'Batalkan Semua' : '✅ Pilih Semua / Bayar Full'}</button></div>`;
+        document.getElementById('paymentItemsList').innerHTML = html + btnPilihSemua;
+        hitungKembalian(); 
+    }
+
+    function ubahQtyBayar(index, delta) {
+        let item = itemBayarState[index];
+        let maxBisaDibayar = item.qty_total - item.qty_sudah_dibayar;
+        item.qty_bayar_sekarang += delta;
+        if (item.qty_bayar_sekarang < 0) item.qty_bayar_sekarang = 0;
+        if (item.qty_bayar_sekarang > maxBisaDibayar) item.qty_bayar_sekarang = maxBisaDibayar;
+        renderPaymentItemsList();
+    }
+
+    function pilihSemuaItemBayar() {
+        let semuaTerpilih = itemBayarState.every(i => i.qty_bayar_sekarang === (i.qty_total - i.qty_sudah_dibayar));
+        itemBayarState.forEach(i => { i.qty_bayar_sekarang = semuaTerpilih ? 0 : (i.qty_total - i.qty_sudah_dibayar); });
+        renderPaymentItemsList();
+    }
+
+    function hitungKembalian() {
+        const inputVal = document.getElementById('inputNominalBayar').value;
+        const nominal = parseInt(inputVal) || 0;
+        const sisa = nominal - tagihanAktif;
+        const infoEl = document.getElementById('infoKembalian');
+
+        if(tagihanAktif === 0) {
+            infoEl.innerHTML = `<span style="color: var(--danger); font-weight: 600; font-size: 0.95rem;">Pilih minimal 1 menu di atas untuk dibayar</span>`;
+        } else if (inputVal === '') {
+            infoEl.innerHTML = `Total Item Dipilih: <span style="color: var(--danger);">${formatRupiah(tagihanAktif)}</span>`;
+        } else if (sisa >= 0) {
+            infoEl.innerHTML = `Kembalian: <span style="color: var(--primary);">${formatRupiah(sisa)}</span>`;
+        } else {
+            infoEl.innerHTML = `Uang Kurang: <span style="color: var(--danger);">${formatRupiah(Math.abs(sisa))}</span>`;
+        }
+    }
+
+    // --- FUNGSI SIMPAN BAYAR KE LOCAL STORAGE ---
+    function prosesPembayaranAkhir() {
+        if(tagihanAktif === 0) return alert('Silakan klik tombol (+) pada menu yang mau dibayar!');
+        const inputNominal = parseInt(document.getElementById('inputNominalBayar').value);
+        if (!inputNominal || isNaN(inputNominal) || inputNominal < tagihanAktif) return alert('Uang yang dimasukkan kurang dari total item yang dipilih!');
+
+        // Update data di memori
+        let trx = semuaTransaksi.find(t => t.id === trxAktif.id);
+        trx.dibayar += tagihanAktif;
+        trx.uang_diterima += inputNominal;
+        trx.waktu_bayar = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        
+        trx.status = (trx.dibayar >= trx.total_harga) ? 'lunas' : 'sebagian';
+
+        trx.items.forEach(origItem => {
+            let match = itemBayarState.find(i => i.id === origItem.id && i.nama === origItem.nama);
+            if (match) origItem.qty_dibayar = (origItem.qty_dibayar || 0) + match.qty_bayar_sekarang;
+        });
+
+        // Simpan ke Local Storage
+        localStorage.setItem('bambu_transaksi_db', JSON.stringify(semuaTransaksi));
+        
+        closeModal('paymentModal'); loadData(); 
+    }
+
+    // --- FUNGSI GENERATE CSV OTOMATIS DARI BROWSER ---
+    function downloadLaporan() {
+        let csvContent = "LAPORAN PEMBUKUAN BAMBU CAFE\nTanggal: " + new Date().toLocaleDateString('id-ID') + "\n\n";
+        csvContent += "No. Order;Jam Pesan;Jam Bayar;Lokasi Meja;Detail Pesanan;Status;Total Harga;Omzet Bersih;Kurang\n";
+
+        let totalKas = 0;
+        semuaTransaksi.forEach((row, index) => {
+            let detail = row.items.map(i => `${i.nama} (x${i.qty})`).join(", ");
+            let kurang = row.total_harga - row.dibayar;
+            if(kurang < 0) kurang = 0;
+            let statusTxt = row.status === 'lunas' ? 'LUNAS' : (row.status === 'sebagian' ? 'KURANG' : 'BELUM BAYAR');
+            totalKas += row.dibayar;
+
+            csvContent += `${index+1};${row.waktu};${row.waktu_bayar || '-'};${row.nama_pemesan};${detail};${statusTxt};Rp ${row.total_harga};Rp ${row.dibayar};Rp ${kurang}\n`;
+        });
+        csvContent += "\n;;;;;;;TOTAL UANG MASUK:;Rp " + totalKas + "\n";
+
+        // Fitur download paksa di HTML5
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `Laporan_BambuCafe_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // --- FUNGSI RESET DATA LOCAL STORAGE ---
+    function resetData() { 
+        if(confirm("PERINGATAN!\nApakah Anda sudah mendownload laporan hari ini? Semua data akan dihapus permanen.")) { 
+            localStorage.removeItem('bambu_transaksi_db'); 
+            loadData(); 
+        } 
+    }
+
+    // Jalankan pertama kali
+    loadData();
+</script>
+</body>
+</html>
